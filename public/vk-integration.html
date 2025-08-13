@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор Приглашений VK</title>
+    <meta property="og:title" content="Генератор Приглашений">
+    <meta property="og:description" content="Создавайте красивые персонализированные приглашения">
+    <meta property="og:image" content="https://your-domain.com/og-image.jpg">
+    <meta property="og:type" content="website">
+    <meta property="vk:app_id" content="YOUR_VK_APP_ID">
+    
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Специальные стили для VK */
+        body {
+            background: #f5f5f5;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .vk-container {
+            max-width: 100%;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            margin: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .vk-header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .vk-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .vk-header p {
+            font-size: 1rem;
+            color: #666;
+        }
+        
+        .vk-form {
+            max-width: 100%;
+        }
+        
+        .vk-form .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .vk-form input,
+        .vk-form textarea {
+            padding: 12px;
+            font-size: 14px;
+        }
+        
+        .vk-form .btn-large {
+            padding: 12px 24px;
+            font-size: 16px;
+        }
+        
+        .vk-preview {
+            margin-top: 20px;
+        }
+        
+        .vk-preview img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+        
+        .vk-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .vk-actions .btn {
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+        
+        .vk-history {
+            margin-top: 20px;
+        }
+        
+        .vk-history .invitations-list {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        .vk-history .invitation-item {
+            padding: 15px;
+        }
+        
+        .vk-history .invitation-item img {
+            height: 120px;
+        }
+        
+        .vk-loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .vk-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e1e5e9;
+            border-top: 3px solid #4a76a8;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Адаптивность для VK */
+        @media (max-width: 480px) {
+            .vk-container {
+                margin: 5px;
+                padding: 8px;
+            }
+            
+            .vk-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .vk-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .vk-actions .btn {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="vk-container">
+        <!-- Заголовок для VK -->
+        <div class="vk-header">
+            <h1>🎉 Генератор Приглашений</h1>
+            <p>Создавайте красивые приглашения прямо в VK</p>
+        </div>
+
+        <!-- Форма авторизации -->
+        <div id="vk-auth-section" class="auth-section">
+            <div class="auth-card">
+                <h2>Авторизация</h2>
+                <p>Для создания приглашений необходимо войти</p>
+                <button id="vk-auth-btn" class="btn btn-primary">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15.07 2H8.93C3.33 2 2 3.33 2 8.93v6.14C2 20.67 3.33 22 8.93 22h6.14C20.67 22 22 20.67 22 15.07V8.93C22 3.33 20.67 2 15.07 2zm3.93 14.27h-1.46c-.55 0-.72-.44-1.32-1.42-.6-.98-1.22-1.96-1.6-2.56-.38-.6-.76-.9-1.38-.9-.62 0-.9.3-.9.9v2.56c0 .55-.1.72-.55.72H9.5c-.55 0-.72-.17-.72-.72V9.73c0-.55.17-.72.72-.72h1.46c.55 0 .72.17.72.72v2.56c0 .55.28.9.9.9.62 0 1-.35 1.38-.95.38-.6 1-1.58 1.6-2.56.6-.98 1.22-1.96 1.32-1.42.1-.1.28-.1.55-.1h1.46c.55 0 .72.17.72.72v6.14c0 .55-.17.72-.72.72z"/>
+                    </svg>
+                    Войти через VK
+                </button>
+            </div>
+        </div>
+
+        <!-- Основная форма -->
+        <div id="vk-main-section" class="main-section" style="display: none;">
+            <div class="form-container">
+                <h2>Создать Приглашение</h2>
+                <form id="vk-invitation-form" class="invitation-form vk-form">
+                    <div class="form-group">
+                        <label for="vk-name">Имя получателя:</label>
+                        <input type="text" id="vk-name" name="name" required placeholder="Введите имя">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vk-date">Дата события:</label>
+                        <input type="date" id="vk-date" name="date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vk-text">Текст приглашения:</label>
+                        <textarea id="vk-text" name="text" required placeholder="Введите текст приглашения..." rows="3"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large">
+                        🎨 Создать Приглашение
+                    </button>
+                </form>
+            </div>
+
+            <!-- Предварительный просмотр -->
+            <div id="vk-preview-section" class="preview-section vk-preview" style="display: none;">
+                <h3>Ваше приглашение готово!</h3>
+                <div class="preview-container">
+                    <img id="vk-preview-image" alt="Предварительный просмотр приглашения">
+                </div>
+                <div class="vk-actions">
+                    <button id="vk-download-btn" class="btn btn-secondary">
+                        📥 Скачать
+                    </button>
+                    <button id="vk-share-btn" class="btn btn-primary">
+                        📤 Поделиться в VK
+                    </button>
+                    <button id="vk-new-invitation-btn" class="btn btn-outline">
+                        ✨ Создать новое
+                    </button>
+                </div>
+            </div>
+
+            <!-- История приглашений -->
+            <div id="vk-history-section" class="history-section vk-history">
+                <h3>Ваши приглашения</h3>
+                <div id="vk-invitations-list" class="invitations-list">
+                    <p class="empty-state">У вас пока нет созданных приглашений</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Загрузка -->
+        <div id="vk-loading" class="loading vk-loading" style="display: none;">
+            <div class="vk-spinner"></div>
+            <p>Создаем ваше приглашение...</p>
+        </div>
+    </div>
+
+    <script>
+        // VK Integration Script
+        class VKInvitationApp {
+            constructor() {
+                this.currentUser = null;
+                this.currentInvitation = null;
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.checkVKAuth();
+                this.setDefaultDate();
+            }
+
+            bindEvents() {
+                // Кнопка авторизации VK
+                document.getElementById('vk-auth-btn').addEventListener('click', () => {
+                    this.initVKAuth();
+                });
+
+                // Форма создания приглашения
+                document.getElementById('vk-invitation-form').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.createInvitation();
+                });
+
+                // Кнопки предварительного просмотра
+                document.getElementById('vk-download-btn').addEventListener('click', () => {
+                    this.downloadInvitation();
+                });
+
+                document.getElementById('vk-share-btn').addEventListener('click', () => {
+                    this.shareToVK();
+                });
+
+                document.getElementById('vk-new-invitation-btn').addEventListener('click', () => {
+                    this.resetForm();
+                });
+            }
+
+            setDefaultDate() {
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                
+                const dateInput = document.getElementById('vk-date');
+                dateInput.value = tomorrow.toISOString().split('T')[0];
+                dateInput.min = today.toISOString().split('T')[0];
+            }
+
+            checkVKAuth() {
+                // Проверяем, запущено ли приложение в VK
+                if (window.VK && window.VK.init) {
+                    window.VK.init(() => {
+                        this.checkVKUser();
+                    });
+                } else {
+                    // Если VK API недоступен, показываем обычную авторизацию
+                    console.log('VK API недоступен, используем обычную авторизацию');
+                }
+            }
+
+            checkVKUser() {
+                if (window.VK && window.VK.Auth) {
+                    window.VK.Auth.getLoginStatus((response) => {
+                        if (response.session) {
+                            this.authenticateVKUser(response.session);
+                        }
+                    });
+                }
+            }
+
+            initVKAuth() {
+                if (window.VK && window.VK.Auth) {
+                    window.VK.Auth.login((response) => {
+                        if (response.session) {
+                            this.authenticateVKUser(response.session);
+                        }
+                    }, 'wall,photos');
+                } else {
+                    // Fallback для обычной авторизации
+                    this.showLoading();
+                    setTimeout(() => {
+                        this.hideLoading();
+                        const mockUser = {
+                            id: 'vk_' + Date.now(),
+                            access_token: 'mock_token_' + Date.now(),
+                            first_name: 'VK',
+                            last_name: 'Пользователь'
+                        };
+                        this.authenticateUser(mockUser.access_token, mockUser.id);
+                    }, 2000);
+                }
+            }
+
+            authenticateVKUser(session) {
+                this.currentUser = {
+                    id: session.user.id,
+                    access_token: session.sid,
+                    first_name: session.user.first_name,
+                    last_name: session.user.last_name
+                };
+
+                this.authenticateUser(session.sid, session.user.id);
+            }
+
+            authenticateUser(accessToken, userId) {
+                this.currentUser = {
+                    id: userId,
+                    access_token: accessToken
+                };
+
+                // Сохраняем данные в localStorage
+                localStorage.setItem('vk_user', JSON.stringify(this.currentUser));
+
+                // Скрываем секцию авторизации и показываем основную
+                document.getElementById('vk-auth-section').style.display = 'none';
+                document.getElementById('vk-main-section').style.display = 'block';
+
+                // Загружаем историю приглашений
+                this.loadUserInvitations();
+            }
+
+            async createInvitation() {
+                if (!this.currentUser) {
+                    this.showNotification('Требуется авторизация', 'error');
+                    return;
+                }
+
+                const formData = new FormData(document.getElementById('vk-invitation-form'));
+                const invitationData = {
+                    name: formData.get('name'),
+                    date: formData.get('date'),
+                    text: formData.get('text'),
+                    access_token: this.currentUser.access_token,
+                    user_id: this.currentUser.id
+                };
+
+                // Валидация
+                if (!invitationData.name.trim() || !invitationData.date || !invitationData.text.trim()) {
+                    this.showNotification('Пожалуйста, заполните все поля', 'error');
+                    return;
+                }
+
+                this.showLoading();
+
+                try {
+                    const response = await fetch('/api/invitation/generate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(invitationData)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.currentInvitation = result;
+                        this.showPreview(result.downloadUrl);
+                        this.showNotification(result.message, 'success');
+                        this.loadUserInvitations();
+                    } else {
+                        throw new Error(result.error || 'Не удалось создать приглашение');
+                    }
+                } catch (error) {
+                    console.error('Ошибка создания приглашения:', error);
+                    this.showNotification(error.message, 'error');
+                } finally {
+                    this.hideLoading();
+                }
+            }
+
+            showPreview(imageUrl) {
+                const previewSection = document.getElementById('vk-preview-section');
+                const previewImage = document.getElementById('vk-preview-image');
+                
+                previewImage.src = imageUrl;
+                previewSection.style.display = 'block';
+                
+                // Прокручиваем к предварительному просмотру
+                previewSection.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            downloadInvitation() {
+                if (!this.currentInvitation) return;
+
+                const link = document.createElement('a');
+                link.href = this.currentInvitation.downloadUrl;
+                link.download = `приглашение_${this.currentInvitation.filename}`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                this.showNotification('Приглашение скачивается...', 'success');
+            }
+
+            shareToVK() {
+                if (!this.currentInvitation) return;
+
+                if (window.VK && window.VK.Api) {
+                    // Публикация на стену через VK API
+                    const message = `Посмотрите мое приглашение! 🎉\n\nСоздано в приложении "Генератор Приглашений"`;
+                    
+                    window.VK.Api.call('wall.post', {
+                        message: message,
+                        attachments: window.location.origin + this.currentInvitation.downloadUrl
+                    }, (response) => {
+                        if (response.response) {
+                            this.showNotification('Приглашение опубликовано на стене!', 'success');
+                        } else {
+                            this.showNotification('Не удалось опубликовать', 'error');
+                        }
+                    });
+                } else {
+                    // Fallback - открываем VK в новом окне
+                    const vkShareUrl = `https://vk.com/share.php?url=${encodeURIComponent(window.location.origin + this.currentInvitation.downloadUrl)}&title=${encodeURIComponent('Приглашение')}&description=${encodeURIComponent('Посмотрите мое приглашение!')}`;
+                    window.open(vkShareUrl, '_blank', 'width=600,height=400');
+                }
+            }
+
+            resetForm() {
+                document.getElementById('vk-invitation-form').reset();
+                this.setDefaultDate();
+                document.getElementById('vk-preview-section').style.display = 'none';
+                this.currentInvitation = null;
+                
+                document.getElementById('vk-invitation-form').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            async loadUserInvitations() {
+                if (!this.currentUser) return;
+
+                try {
+                    const response = await fetch(`/api/invitation/user/${this.currentUser.id}`);
+                    const result = await response.json();
+
+                    this.displayInvitations(result.invitations);
+                } catch (error) {
+                    console.error('Ошибка загрузки приглашений:', error);
+                }
+            }
+
+            displayInvitations(invitations) {
+                const invitationsList = document.getElementById('vk-invitations-list');
+                
+                if (!invitations || invitations.length === 0) {
+                    invitationsList.innerHTML = '<p class="empty-state">У вас пока нет созданных приглашений</p>';
+                    return;
+                }
+
+                const invitationsHTML = invitations.map(invitation => `
+                    <div class="invitation-item fade-in">
+                        <img src="${invitation.downloadUrl}" alt="Приглашение" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjUwIiBoZWlnaHQ9IjE1MCIgdmlld0JveD0iMCAwIDI1MCAxNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyNTAiIGhlaWdodD0iMTUwIiBmaWxsPSIjRjVGNUY1Ii8+Cjx0ZXh0IHg9IjEyNSIgeT0iNzUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+6JCo0J3QntCe0J7QniDQv9GA0LjQvNC10YIg0L/QvtC00L7Qu9GM0YfQtdC90LjQtTwvdGV4dD4KPC9zdmc+'">
+                        <div class="invitation-info">
+                            <div class="invitation-date">${new Date(invitation.createdAt).toLocaleDateString('ru-RU')}</div>
+                        </div>
+                        <div class="invitation-actions">
+                            <button class="btn btn-outline" onclick="vkApp.downloadInvitationFile('${invitation.filename}')">
+                                📥 Скачать
+                            </button>
+                            <button class="btn btn-primary" onclick="vkApp.shareInvitationFile('${invitation.downloadUrl}')">
+                                📤 Поделиться
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                invitationsList.innerHTML = invitationsHTML;
+            }
+
+            downloadInvitationFile(filename) {
+                const link = document.createElement('a');
+                link.href = `/api/invitation/download/${filename}`;
+                link.download = `приглашение_${filename}`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
+            shareInvitationFile(downloadUrl) {
+                this.currentInvitation = { downloadUrl };
+                this.shareToVK();
+            }
+
+            showLoading() {
+                document.getElementById('vk-loading').style.display = 'block';
+            }
+
+            hideLoading() {
+                document.getElementById('vk-loading').style.display = 'none';
+            }
+
+            showNotification(message, type = 'success') {
+                // Создаем простое уведомление
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.textContent = message;
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 15px 20px;
+                    border-radius: 10px;
+                    color: white;
+                    font-weight: 500;
+                    z-index: 1001;
+                    background: ${type === 'success' ? '#28a745' : '#dc3545'};
+                    animation: slideIn 0.3s ease-out;
+                `;
+
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 3000);
+            }
+        }
+
+        // Инициализация приложения при загрузке страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            window.vkApp = new VKInvitationApp();
+        });
+
+        // VK API Integration
+        window.vkAsyncInit = function() {
+            window.VK.init({
+                apiId: 'YOUR_VK_APP_ID'
+            });
+        };
+
+        // Загрузка VK API
+        (function(d, s, id) {
+            var js, fjs = d.getElementsByTagName(s)[0];
+            if (d.getElementById(id)) return;
+            js = d.createElement(s); js.id = id;
+            js.src = "https://vk.com/js/api/openapi.js?169";
+            fjs.parentNode.insertBefore(js, fjs);
+        }(document, 'script', 'vk_openapi_js'));
+    </script>
+</body>
+</html>
